@@ -113,7 +113,7 @@ export function linkEndsText(expirationDate: string | undefined, visitLimit: num
   return `This link stops working ${ends.join(" or ")}${ends.length === 2 ? ", whichever comes first" : ""}.`
 }
 
-export const WARNING_PAGE_NOTE = "People who open this link see its address first, because the site is new or its name looks machine-made."
+export const WARNING_PAGE_NOTE = "People who open this link see its address first, because the site may be new or its name looks machine-made."
 
 export const WARNING_PAGE_REVIEW_NOTE = "This link is being checked. People who open it see its address first until the check is done."
 
@@ -353,8 +353,10 @@ export function campaignRuleText(settings: SettingResponse[] | undefined): strin
   const domains = number("CAMPAIGN_DOMAINS")
   const hours = number("CAMPAIGN_WINDOW_HOURS")
   if (links === null || domains === null || hours === null) return null
-  return `One appears when ${countOf(links, "link")} without an account share a URL shape on ${countOf(domains, "domain")} within ${countOf(hours, "hour")}.`
+  return `One appears when, within ${countOf(hours, "hour")}, ${countOf(links, "link")} without an account share a URL shape on ${countOf(domains, "domain")} or go to one domain under 30 days old. Blocking such a link to a domain that new starts one too.`
 }
+
+export const matchingLinksText = (shape: string): string => (shape.startsWith("/") ? "links with this shape" : "links to this domain")
 
 export function campaignCountsText({ links, domains, clicks }: Pick<Campaign, "links" | "domains" | "clicks">): string {
   return `${countOf(links.total, "link")} (${links.active.toLocaleString("en-US")} active, ${links.held.toLocaleString("en-US")} held, ${links.blocked.toLocaleString("en-US")} blocked), ${countOf(domains, "domain")}, ${countOf(clicks, "click")}`

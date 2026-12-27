@@ -77,11 +77,11 @@ function Campaigns() {
 
   return (
     <div className="space-y-6">
-      <PageMeta title={`Admin ${String.fromCodePoint(0x2014)} Campaigns`} description="URL shapes shared by links made without an account, with their links and domains." />
+      <PageMeta title={`Admin ${String.fromCodePoint(0x2014)} Campaigns`} description="URL shapes and new domains shared by links made without an account, with their links and domains." />
       <div>
         <h1 ref={headingRef} tabIndex={-1} className="rounded-sm font-display text-2xl">Campaigns</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          When links made without an account share one URL shape across several domains, they show up here. While a campaign is holding, new links with its shape are saved turned off. Signed-in users&apos; links are never held.
+          When links made without an account share one URL shape across several domains, or several of them go to one new domain, they show up here. While a campaign is holding, new links that match it are saved turned off. Signed-in users&apos; links are never held.
         </p>
       </div>
 

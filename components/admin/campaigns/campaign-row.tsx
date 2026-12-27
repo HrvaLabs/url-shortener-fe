@@ -13,7 +13,7 @@ import { CampaignDetails } from "@/components/admin/campaigns/campaign-details"
 import { ApiError } from "@/lib/api-client"
 import { parseServerDateTime } from "@/lib/analytics"
 import { useAllowCampaign } from "@/lib/hooks/useCampaigns"
-import { campaignCountsText, campaignHoldState, campaignReportsText, campaignStatusLabel, heldLinksStayOffText } from "@/lib/moderation"
+import { campaignCountsText, campaignHoldState, campaignReportsText, campaignStatusLabel, heldLinksStayOffText, matchingLinksText } from "@/lib/moderation"
 import { cn, formatDateTime, plural } from "@/lib/utils"
 import type { Campaign, CampaignStatus } from "@/lib/types"
 
@@ -88,7 +88,7 @@ export function CampaignRow({ campaign, expanded, onToggle, fallbackFocusRef, ho
         <p>First seen {dateOf(campaign.firstSeenAt)}, last seen {dateOf(campaign.lastSeenAt)}</p>
         <p>{campaignCountsText(campaign)}</p>
         <p>{campaignReportsText(campaign)}</p>
-        {holdState === "holding" && campaign.activeUntil && <p>Holds new links with this shape until {dateOf(campaign.activeUntil)}</p>}
+        {holdState === "holding" && campaign.activeUntil && <p>Holds new {matchingLinksText(campaign.shape)} until {dateOf(campaign.activeUntil)}</p>}
         {holdState === "off" && (
           <p>
             Not holding: {holdOffReason}. <Link href="/admin/settings?search=shape" className="underline underline-offset-2 hover:text-foreground">Site settings</Link>
@@ -139,8 +139,8 @@ export function CampaignRow({ campaign, expanded, onToggle, fallbackFocusRef, ho
                 <AlertDialogTitle className={wrap}>{alertOnly ? `Stop alerting on ${campaign.shape}?` : `Allow ${campaign.shape}?`}</AlertDialogTitle>
                 <AlertDialogDescription>
                   {alertOnly
-                    ? "New links with this shape won't be counted as a campaign or alerted on again."
-                    : "Its held links come back on unless something else blocks them, and new links with this shape aren't held."}
+                    ? `New ${matchingLinksText(campaign.shape)} won't be counted as a campaign or alerted on again.`
+                    : `Its held links come back on unless something else blocks them, and new ${matchingLinksText(campaign.shape)} aren't held.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

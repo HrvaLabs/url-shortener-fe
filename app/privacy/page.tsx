@@ -551,7 +551,10 @@ export default function PrivacyPage() {
                   saying which ones. The channel also gets an alert when links made without an
                   account share one URL shape across several domains (a possible campaign), naming
                   the path and the names of its query parameters, how many links and domains share
-                  it and up to 3 short links; when one such link gets many clicks in a day, with the
+                  it and up to 3 short links; when several links made without an account go to one
+                  domain registered in the last 30 days, or an admin blocks such a link, naming the
+                  domain, how many links go to it and up to 3 short links; when a link made without an
+                  account gets many clicks in a day, with the
                   short link, the domain it points to, the day&apos;s clicks and the country most came
                   from; when such links take most of the day&apos;s clicks, with the two totals; and when an admin
                   changes a setting, naming the setting and the admin&apos;s email address.

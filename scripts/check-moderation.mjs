@@ -4,7 +4,7 @@ import "./resolve-ts-imports.mjs"
 
 const moderation = await import("../lib/moderation.ts")
 
-const { ANONYMOUS_PAUSED, SIGNUPS_PAUSED, ALIASES_PAUSED, ANONYMOUS_REFUSED, refusedSwitch, HUMAN_CHECK_REQUIRED, HUMAN_CHECK_UNCONFIRMED, humanCheckRefusal, NOT_AVAILABLE, switchUnavailable, switchChecked, HUMAN_CHECK_WAIT_MS, TURNSTILE_SCRIPT_URL, NO_TURNSTILE_TOKEN, nextTurnstileState, TURNSTILE_TOKEN_MAX_AGE_MS, freshTurnstileToken, turnstileNeedsReload, TICK_THE_BOX, humanCheckEnabled, noEffectText, SETTING_GROUP_LABELS, safetyOffLines, settingValueText, groupSettings, anonymousLinksPaused, anonymousLimitLine, anonymousLimitLineShown, linkEndsText, WARNING_PAGE_NOTE, WARNING_PAGE_REVIEW_NOTE, warningPageNote, providerShown, providersOff, providerButtonsLayout, providersOffText, providerDisabledText, providerDisabledHeading, FORGOT_PASSWORD_LABEL, providerOffSiteWide, SITE_OFF_TEXT, signupsPaused, aliasFieldShown, reportStatusText, BULK_BLOCK_BATCH, inBatches, NO_BULK_BLOCKS, addBulkBlock, blockSummaryText, RETRYABLE_BLOCK_STATUSES, campaignStatusLabel, campaignCountsText, campaignReportsText, MAILTO_MAX_LENGTH, mailtoHref, markedStatus, markedText, LOOKUP_FAILED, campaignHoldState, heldLinksStayOffText, HELD_LINKS_STAY_OFF, holdOffReason, campaignRuleText, copyMarksReported, reportAsText, noContactText, blockTotalsText, reviewBadgeCounts } = moderation
+const { matchingLinksText, ANONYMOUS_PAUSED, SIGNUPS_PAUSED, ALIASES_PAUSED, ANONYMOUS_REFUSED, refusedSwitch, HUMAN_CHECK_REQUIRED, HUMAN_CHECK_UNCONFIRMED, humanCheckRefusal, NOT_AVAILABLE, switchUnavailable, switchChecked, HUMAN_CHECK_WAIT_MS, TURNSTILE_SCRIPT_URL, NO_TURNSTILE_TOKEN, nextTurnstileState, TURNSTILE_TOKEN_MAX_AGE_MS, freshTurnstileToken, turnstileNeedsReload, TICK_THE_BOX, humanCheckEnabled, noEffectText, SETTING_GROUP_LABELS, safetyOffLines, settingValueText, groupSettings, anonymousLinksPaused, anonymousLimitLine, anonymousLimitLineShown, linkEndsText, WARNING_PAGE_NOTE, WARNING_PAGE_REVIEW_NOTE, warningPageNote, providerShown, providersOff, providerButtonsLayout, providersOffText, providerDisabledText, providerDisabledHeading, FORGOT_PASSWORD_LABEL, providerOffSiteWide, SITE_OFF_TEXT, signupsPaused, aliasFieldShown, reportStatusText, BULK_BLOCK_BATCH, inBatches, NO_BULK_BLOCKS, addBulkBlock, blockSummaryText, RETRYABLE_BLOCK_STATUSES, campaignStatusLabel, campaignCountsText, campaignReportsText, MAILTO_MAX_LENGTH, mailtoHref, markedStatus, markedText, LOOKUP_FAILED, campaignHoldState, heldLinksStayOffText, HELD_LINKS_STAY_OFF, holdOffReason, campaignRuleText, copyMarksReported, reportAsText, noContactText, blockTotalsText, reviewBadgeCounts } = moderation
 
 const check = (name, run) => {
   try {
@@ -29,7 +29,7 @@ const setting = (overrides = {}) => ({
   group: "ALERTS",
   type: "NUMBER",
   label: "Same-shape alert: links",
-  description: "Links without an account that share one URL shape.",
+  description: "Links without an account that share one URL shape, or go to one domain under 30 days old.",
   parent: "SAME_SHAPE_ALERT",
   safety: false,
   value: 3,
@@ -216,7 +216,7 @@ const catalogue = () => [
   setting({ key: "ANONYMOUS_LINKS_PER_HOUR", group: "ACCESS", label: "Links without an account per network per hour", description: "Counted over a fixed hour.", parent: "ANONYMOUS_LINKS", unit: "links" }),
   setting({ key: "CUSTOM_ALIASES", group: "LINKS", type: "SWITCH", label: "Custom aliases", description: "Signed-in users choose their own short link.", parent: null }),
   setting({ key: "SAME_SHAPE_ALERT", group: "ALERTS", type: "SWITCH", label: "Same-shape alert", description: "A Discord alert.", parent: null }),
-  setting({ key: "CAMPAIGN_LINKS", group: "ALERTS", label: "Same-shape alert: links", description: "Links without an account that share one URL shape.", parent: "SAME_SHAPE_ALERT" }),
+  setting({ key: "CAMPAIGN_LINKS", group: "ALERTS", label: "Same-shape alert: links", description: "Links without an account that share one URL shape, or go to one domain under 30 days old.", parent: "SAME_SHAPE_ALERT" }),
   setting({ key: "WEEKLY_DIGEST", group: "DIGEST", type: "SWITCH", label: "Weekly digest", description: "Monday's summary in Discord.", parent: null }),
   setting({ key: "CAMPAIGN_HOLD", group: "SAFETY", type: "SWITCH", label: "Hold links", description: "Holds the links of a same-shape alert.", parent: null }),
 ]
@@ -426,7 +426,7 @@ check("linkEndsText: only the parts that are set", () => {
   assert.equal(linkEndsText(undefined, 1), "This link stops working after 1 visit.")
   assert.equal(linkEndsText(undefined, 1000), "This link stops working after 1,000 visits.")
   assert.equal(linkEndsText(undefined, 0), null)
-  assert.equal(WARNING_PAGE_NOTE, "People who open this link see its address first, because the site is new or its name looks machine-made.")
+  assert.equal(WARNING_PAGE_NOTE, "People who open this link see its address first, because the site may be new or its name looks machine-made.")
 })
 
 check("warningPageNote: the review reason only when the backend says the link is being checked", () => {
@@ -547,10 +547,16 @@ check("campaignRuleText reads the numbers from the settings", () => {
     setting({ key: "CAMPAIGN_DOMAINS", value: domains }),
     setting({ key: "CAMPAIGN_WINDOW_HOURS", value: hours }),
   ]
-  assert.equal(campaignRuleText(numbers(3, 3, 24)), "One appears when 3 links without an account share a URL shape on 3 domains within 24 hours.")
-  assert.equal(campaignRuleText(numbers(5, 1, 1)), "One appears when 5 links without an account share a URL shape on 1 domain within 1 hour.")
+  assert.equal(campaignRuleText(numbers(3, 3, 24)), "One appears when, within 24 hours, 3 links without an account share a URL shape on 3 domains or go to one domain under 30 days old. Blocking such a link to a domain that new starts one too.")
+  assert.equal(campaignRuleText(numbers(5, 1, 1)), "One appears when, within 1 hour, 5 links without an account share a URL shape on 1 domain or go to one domain under 30 days old. Blocking such a link to a domain that new starts one too.")
   assert.equal(campaignRuleText(undefined), null)
   assert.equal(campaignRuleText(numbers(3, 3, 24).slice(0, 2)), null)
+})
+
+check("matchingLinksText tells a campaign on one domain from a URL shape", () => {
+  assert.equal(matchingLinksText("/wqamhcsom?r&t"), "links with this shape")
+  assert.equal(matchingLinksText("/"), "links with this shape")
+  assert.equal(matchingLinksText("payreceive.shop"), "links to this domain")
 })
 
 check("campaignCountsText and campaignReportsText", () => {
